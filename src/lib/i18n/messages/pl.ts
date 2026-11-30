@@ -1,0 +1,307 @@
+import type { Messages } from "./en";
+
+export const pl: Messages = {
+  meta: {
+    title: "SettleMate — Twoje życie w Polsce, prostsze",
+    description:
+      "Wsparcie oparte na AI dla cudzoziemców w Polsce: zezwolenia na pobyt, praca, mieszkanie, PESEL, ZUS, NFZ i codzienne sprawy. Po angielsku, polsku, nepalsku, w hindi i po ukraińsku.",
+  },
+  common: {
+    tagline: "Twoje życie w Polsce, prostsze.",
+    loading: "Ładowanie…",
+    save: "Zapisz",
+    cancel: "Anuluj",
+    back: "Wstecz",
+    continue: "Dalej",
+    optional: "Opcjonalne",
+    required: "Wymagane",
+    learnMore: "Dowiedz się więcej",
+    comingSoon: "Wkrótce",
+    skipToContent: "Przejdź do treści",
+    language: "Język",
+    openMenu: "Otwórz menu",
+    closeMenu: "Zamknij menu",
+    close: "Zamknij",
+    englishOnlyNotice: "Ta strona jest obecnie dostępna tylko po angielsku. Tłumaczenia są w przygotowaniu.",
+  },
+  nav: {
+    home: "Strona główna",
+    howItWorks: "Jak to działa",
+    services: "Usługi",
+    about: "O nas",
+    pricing: "Cennik",
+    login: "Zaloguj się",
+    getStarted: "Zacznij",
+    dashboard: "Panel",
+    signOut: "Wyloguj się",
+    mainNavigation: "Nawigacja główna",
+  },
+  hero: {
+    eyebrow: "Stworzony dla cudzoziemców w Warszawie i w całej Polsce",
+    title: "Zaczynasz życie w Polsce? Pomożemy Ci.",
+    subtitle: "Twój przewodnik oparty na AI po imigracji, pracy, mieszkaniu i codziennym życiu w Polsce.",
+    primaryCta: "Zacznij — to nic nie kosztuje",
+    secondaryCta: "Zobacz usługi",
+    trust1: "Bezpłatny start",
+    trust2: "5 języków",
+    trust3: "Linki do oficjalnych źródeł",
+    visualAlt:
+      "Ilustracja aplikacji SettleMate: śledzenie wniosku o pobyt, lista zadań i odpowiedź asystenta na tle panoramy Warszawy.",
+    mockCaseTitle: "Zezwolenie na pobyt czasowy",
+    mockCaseStage: "Odciski palców pobrane",
+    mockChecklistTitle: "Pierwszy miesiąc w Polsce",
+    mockChecklist1: "Sprawdź, czy możesz otrzymać PESEL",
+    mockChecklist2: "Porównaj oferty kont bankowych",
+    mockChecklist3: "Przejrzyj swoją umowę o pracę",
+    mockAssistantQ: "Jak sprawdzić status mojego wniosku o kartę pobytu?",
+    mockAssistantA: "Oto, co możesz zrobić krok po kroku, z linkami do oficjalnych stron urzędu wojewódzkiego…",
+    mockSample: "Przykład",
+  },
+  services: {
+    title: "Wszystko, czego potrzebujesz, by się zadomowić, w jednym miejscu",
+    subtitle: "Jasne, praktyczne wskazówki w sprawach, o które cudzoziemcy pytają najczęściej.",
+    items: {
+      immigration: {
+        title: "Imigracja i zezwolenia na pobyt",
+        description: "Zrozum kartę pobytu, pobyt stały i wizy oraz śledź swój własny wniosek.",
+      },
+      assistant: {
+        title: "Asystent AI",
+        description: "Zadawaj pytania w swoim języku i otrzymuj odpowiedzi krok po kroku z linkami do oficjalnych źródeł.",
+      },
+      jobs: {
+        title: "Praca i zatrudnienie",
+        description: "Zezwolenia na pracę, rodzaje umów i Twoje prawa jako pracownika — prosto wyjaśnione.",
+      },
+      housing: {
+        title: "Mieszkanie i wynajem",
+        description: "Jak działa wynajem w Polsce, co sprawdzić w umowie najmu i od czego zacząć poszukiwania.",
+      },
+      government: {
+        title: "Urzędy i ZUS",
+        description: "PESEL, ZUS, urząd skarbowy i inne sprawy urzędowe — bez tajemnic.",
+      },
+      healthcare: {
+        title: "Zdrowie i NFZ",
+        description: "Jak działa publiczne ubezpieczenie zdrowotne i jak znaleźć lekarza.",
+      },
+      banking: {
+        title: "Bankowość i finanse",
+        description: "Zakładanie konta, codzienne płatności i podstawy podatków.",
+      },
+      language: {
+        title: "Język polski",
+        description: "Przydatne zwroty do urzędu i na co dzień oraz sposoby na dalszą naukę.",
+      },
+      business: {
+        title: "Biznes i przedsiębiorczość",
+        description: "Zakładanie i prowadzenie firmy w Polsce jako cudzoziemiec.",
+      },
+    },
+  },
+  howItWorks: {
+    title: "Jak to działa",
+    subtitle: "Cztery proste kroki od przyjazdu do poczucia, że jesteś u siebie.",
+    steps: {
+      s1: { title: "Załóż bezpłatne konto", description: "Zarejestruj się adresem e-mail w niecałą minutę." },
+      s2: {
+        title: "Opowiedz nam o swojej sytuacji",
+        description: "Twoje miasto, status i to, w czym potrzebujesz pomocy. Tylko to, co przydatne.",
+      },
+      s3: {
+        title: "Otrzymaj spersonalizowane wskazówki",
+        description: "Poradniki, listy zadań i asystent dopasowani do Twojej sytuacji i języka.",
+      },
+      s4: {
+        title: "Śledź swoje postępy",
+        description: "Etapy wniosku, dokumenty i przypomnienia uporządkowane w jednym miejscu.",
+      },
+    },
+  },
+  why: {
+    title: "Dlaczego SettleMate",
+    subtitle: "Polska administracja jest do opanowania, gdy ktoś jasno ją wyjaśni. To nasze zadanie.",
+    points: {
+      p1: {
+        title: "Prosty język",
+        description: "Zamieniamy urzędowe procedury w proste kroki, bez żargonu.",
+      },
+      p2: {
+        title: "Oparte na oficjalnych źródłach",
+        description: "Linkujemy do gov.pl, Urzędu do Spraw Cudzoziemców (UdSC), ZUS i NFZ oraz pokazujemy datę ostatniej weryfikacji.",
+      },
+      p3: {
+        title: "Twoje postępy w porządku",
+        description: "Jedno miejsce na etapy wniosku, dokumenty, terminy i listy zadań.",
+      },
+      p4: {
+        title: "Prywatność od podstaw",
+        description: "Twoje dokumenty są przechowywane prywatnie i nigdy nie trafiają do AI bez Twojej wyraźnej zgody.",
+      },
+    },
+    disclaimer:
+      "SettleMate udziela ogólnych informacji, a nie porad prawnych. W złożonych sprawach zawsze zasugerujemy kontakt z wykwalifikowanym specjalistą.",
+  },
+  languages: {
+    title: "Dostępny w Twoim języku",
+    subtitle: "Korzystaj z SettleMate w dowolnym z tych języków. Zmienisz go w każdej chwili w menu lub ustawieniach.",
+  },
+  pricing: {
+    title: "Prosty cennik",
+    subtitle: "Zacznij za darmo. Płatne plany nie są jeszcze dostępne. Ogłosimy je, zanim cokolwiek się zmieni.",
+    perMonth: "/ miesiąc",
+    free: "Za darmo",
+    mostPopular: "Najbardziej przydatny",
+    notAvailable: "Jeszcze niedostępny",
+    startFree: "Zacznij za darmo",
+    seeAll: "Zobacz pełny cennik",
+    plans: {
+      free: {
+        name: "Free",
+        description: "Na początek.",
+        features: ["Podstawowe poradniki", "Ograniczona liczba pytań do AI", "Podstawowa lista zadań"],
+      },
+      plus: {
+        name: "Plus",
+        description: "Dla osób z trwającym postępowaniem.",
+        features: ["Więcej pytań do AI", "Śledzenie sprawy pobytowej", "Spersonalizowany plan"],
+      },
+      premium: {
+        name: "Premium",
+        description: "Aby zarządzać wszystkim w jednym miejscu.",
+        features: ["Wyższe limity AI", "Zaawansowane przypomnienia", "Porządkowanie dokumentów", "Dodatkowe funkcje spersonalizowane"],
+      },
+    },
+  },
+  faq: {
+    title: "Najczęściej zadawane pytania",
+    items: {
+      q1: {
+        q: "Czy SettleMate jest bezpłatny?",
+        a: "Tak. Możesz założyć konto i korzystać z podstawowych funkcji za darmo. Płatne plany nie są jeszcze dostępne; jasno je ogłosimy przed uruchomieniem.",
+      },
+      q2: {
+        q: "Czy SettleMate to porada prawna?",
+        a: "Nie. SettleMate udostępnia ogólne informacje i narzędzia organizacyjne. Nie jest kancelarią prawną ani usługą rządową. W złożonych lub pilnych sprawach skonsultuj się z wykwalifikowanym prawnikiem lub doradcą.",
+      },
+      q3: {
+        q: "Skąd pochodzą Wasze informacje?",
+        a: "Nasze poradniki opierają się na oficjalnych źródłach, takich jak gov.pl, Urząd do Spraw Cudzoziemców (UdSC), urzędy wojewódzkie, ZUS i NFZ. Każdy poradnik pokazuje datę ostatniej weryfikacji i link do źródła.",
+      },
+      q4: {
+        q: "Czy SettleMate złoży wniosek za mnie?",
+        a: "Nie. SettleMate pomaga zrozumieć procedurę i śledzić jej przebieg. Wnioski składasz samodzielnie, oficjalnymi kanałami.",
+      },
+      q5: {
+        q: "Jak chronicie moje dane?",
+        a: "Twoje dane są przechowywane w UE, a dostęp do nich ma tylko Twoje konto. Dokumenty trafiają do prywatnego magazynu i nigdy nie wysyłamy ich do modelu AI bez Twojej wyraźnej zgody. W każdej chwili możesz wyeksportować lub usunąć swoje dane.",
+      },
+      q6: {
+        q: "Jakie miasta obsługujecie?",
+        a: "Zaczynamy od Warszawy i rozszerzamy działalność na całą Polskę. Większość procedur jest ogólnokrajowa, a gdy coś zależy od województwa, zaznaczamy to.",
+      },
+    },
+  },
+  cta: {
+    title: "Gotowy, by życie w Polsce było prostsze?",
+    subtitle: "Załóż bezpłatne konto i otrzymuj wskazówki dopasowane do swojej sytuacji.",
+    button: "Załóż bezpłatne konto",
+  },
+  footer: {
+    product: "Produkt",
+    company: "Firma",
+    legal: "Informacje prawne",
+    about: "O nas",
+    contact: "Kontakt",
+    privacy: "Polityka prywatności",
+    terms: "Regulamin",
+    disclaimer: "Zastrzeżenia",
+    pricing: "Cennik",
+    services: "Usługi",
+    howItWorks: "Jak to działa",
+    follow: "Obserwuj nas",
+    rights: "Wszelkie prawa zastrzeżone.",
+    notAdvice: "SettleMate nie jest usługą rządową i nie udziela porad prawnych.",
+  },
+  auth: {
+    email: "E-mail",
+    password: "Hasło",
+    confirmPassword: "Potwierdź hasło",
+    fullName: "Imię i nazwisko",
+    fullNameHint: "Jak mamy się do Ciebie zwracać?",
+    passwordHint: "Co najmniej 8 znaków, w tym litera i cyfra.",
+    orContinueWith: "lub",
+    google: "Kontynuuj z Google",
+    googleNotConfigured: "Logowanie przez Google nie jest jeszcze skonfigurowane.",
+    notConfigured:
+      "Uwierzytelnianie nie jest jeszcze podłączone. Właściciel serwisu musi dodać dane dostępowe Supabase, zanim będzie można zakładać konta.",
+    login: {
+      title: "Witaj ponownie",
+      subtitle: "Zaloguj się, aby przejść do panelu.",
+      submit: "Zaloguj się",
+      forgot: "Nie pamiętasz hasła?",
+      noAccount: "Nie masz konta?",
+      register: "Załóż je",
+    },
+    register: {
+      title: "Załóż bezpłatne konto",
+      subtitle: "Otrzymuj spersonalizowane wskazówki dotyczące życia w Polsce.",
+      submit: "Załóż konto",
+      consent: "Akceptuję {terms} i zapoznałem(-am) się z {privacy}.",
+      haveAccount: "Masz już konto?",
+      login: "Zaloguj się",
+    },
+    forgot: {
+      title: "Zresetuj hasło",
+      subtitle: "Podaj swój e-mail, a wyślemy Ci link do zmiany hasła.",
+      submit: "Wyślij link",
+      sent: "Jeśli konto z tym adresem istnieje, link jest już w drodze. Sprawdź skrzynkę.",
+      backToLogin: "Wróć do logowania",
+    },
+    reset: {
+      title: "Ustaw nowe hasło",
+      subtitle: "Wpisz nowe hasło do swojego konta.",
+      submit: "Zmień hasło",
+      success: "Hasło zostało zmienione.",
+      invalidLink: "Ten link jest nieprawidłowy lub wygasł. Poproś o nowy.",
+    },
+    verify: {
+      title: "Sprawdź skrzynkę e-mail",
+      subtitle: "Wysłaliśmy link weryfikacyjny na adres {email}. Kliknij go, aby aktywować konto.",
+      subtitleNoEmail: "Wysłaliśmy Ci link weryfikacyjny. Kliknij go, aby aktywować konto.",
+      resend: "Wyślij ponownie",
+      resent: "Wysłaliśmy nowy e-mail weryfikacyjny.",
+      verified: "Twój e-mail został zweryfikowany. Możesz kontynuować.",
+      failed: "Nie udało się zweryfikować e-maila. Link mógł wygasnąć. Poproś o nowy poniżej.",
+      goToDashboard: "Przejdź do panelu",
+    },
+    errors: {
+      invalidEmail: "Podaj prawidłowy adres e-mail.",
+      passwordTooShort: "Hasło musi mieć co najmniej 8 znaków.",
+      passwordWeak: "Hasło musi zawierać co najmniej jedną literę i jedną cyfrę.",
+      passwordsDontMatch: "Hasła nie są takie same.",
+      nameRequired: "Podaj swoje imię.",
+      consentRequired: "Aby kontynuować, zaakceptuj regulamin.",
+      invalidCredentials: "Nieprawidłowy e-mail lub hasło.",
+      emailNotConfirmed: "Przed zalogowaniem potwierdź swój adres e-mail.",
+      rateLimited: "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
+      generic: "Coś poszło nie tak. Spróbuj ponownie.",
+      userExists: "Konto z tym adresem może już istnieć. Spróbuj się zalogować.",
+    },
+  },
+  dashboard: {
+    welcome: "Witaj, {name}",
+    welcomeNoName: "Witaj w SettleMate",
+    phaseNote: "Przygotowujemy Twój spersonalizowany panel.",
+  },
+  notFound: {
+    title: "Nie znaleziono strony",
+    description: "Strona, której szukasz, nie istnieje lub została przeniesiona.",
+    home: "Wróć na stronę główną",
+  },
+  error: {
+    title: "Coś poszło nie tak",
+    description: "Wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
+    retry: "Spróbuj ponownie",
+  },
+};
