@@ -14,8 +14,15 @@
 
 **Needs credentials:** Supabase (auth, DB, storage), Google OAuth, custom SMTP.
 
-## Phase 2 — User platform (next)
-Onboarding, profile, dashboard, app navigation, settings with language preference.
+## Phase 2 — User platform ✅
+
+- App shell: sidebar on desktop, slide-in menu on mobile, user menu, unread notification badge
+- Onboarding (5 steps, every field optional, "skip for now"): language, city, nationality, situation, arrival + immigration status, help areas. Choosing a language switches the UI immediately
+- Dashboard: welcome, profile completion, announcements, quick actions, and the six cards (My Immigration, Ask AI Assistant, Settlement Checklist, Saved Documents, Important Deadlines, Explore Guides) with empty states. Cards only link to pages that exist; others say "being built"
+- Profile editing; Settings: language (saved to account and restored on login), email preferences, explicit AI-document consent (timestamped), GDPR data export (JSON), account deletion (removes files + auth user, cascades all data)
+- Notifications page with mark-as-read / mark-all-read
+- Demo accounts: `profiles.is_demo` shows a banner and badge so sample data is never mistaken for real data
+- Tests: live journeys against Supabase (register → email link → onboarding → dashboard, skip onboarding, profile/settings/export/notifications, password reset by email, account deletion)
 
 ## Phase 3 — Immigration MVP
 Immigration info pages, case tracker, checklists, reminders, document upload.

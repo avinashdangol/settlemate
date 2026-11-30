@@ -21,6 +21,14 @@ test.describe("live auth flow", () => {
     const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: "E2E Tester" } });
     if (error) throw error;
     userId = data.user.id;
+    // Skip onboarding for this flow; onboarding has its own journey test.
+    await admin.from("profiles").update({ onboarding_completed_at: new Date().toISOString() }).eq("id", userId);
+  });
+
+  // Login is rate limited per IP and every test shares one IP; reset between tests.
+  test.beforeEach(async () => {
+    const admin = createClient(url!, serviceKey!, { auth: { persistSession: false } });
+    await admin.from("rate_limits").delete().like("key", "login:%");
   });
 
   test.afterAll(async () => {
@@ -35,12 +43,13 @@ test.describe("live auth flow", () => {
     await page.getByLabel("Password").fill(password);
     await page.getByRole("button", { name: "Log in" }).click();
     await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("E2E Tester");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Welcome, E2E");
 
     await page.goto("/login");
     await expect(page).toHaveURL(/\/dashboard/); // signed-in users skip the login page
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByTestId("user-menu").click();
+    await page.getByTestId("sign-out").click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login/);

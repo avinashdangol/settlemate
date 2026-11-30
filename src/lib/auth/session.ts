@@ -9,7 +9,7 @@ export type SessionUser = {
   id: string;
   email: string | null;
   emailVerified: boolean;
-  profile: Pick<Tables<"profiles">, "full_name" | "role" | "onboarding_completed_at" | "city"> | null;
+  profile: Pick<Tables<"profiles">, "full_name" | "role" | "onboarding_completed_at" | "city" | "is_demo"> | null;
 };
 
 /**
@@ -24,7 +24,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, role, onboarding_completed_at, city")
+    .select("full_name, role, onboarding_completed_at, city, is_demo")
     .eq("id", data.user.id)
     .maybeSingle();
 

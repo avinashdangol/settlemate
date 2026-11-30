@@ -2,7 +2,7 @@
 
 **Your life in Poland, made easier.** An AI-powered settlement platform that helps foreigners in Poland understand and manage residence permits, work, housing, PESEL/ZUS/NFZ and everyday administration — in English, Polish, Nepali, Hindi and Ukrainian.
 
-> Status: **Phase 1 (Foundation) complete.** See [docs/PHASES.md](docs/PHASES.md) for what is built and what's next.
+> Status: **Phases 1–2 complete** (foundation, user platform). See [docs/PHASES.md](docs/PHASES.md) for what is built and what's next.
 
 ## Stack
 
@@ -35,6 +35,8 @@ Without Supabase credentials the public site works fully; auth forms validate in
 | `npm test` | Unit tests (validation, i18n completeness, route guards) |
 | `npm run test:db` | Applies all migrations to a throwaway local Postgres and tests RLS + grants as `anon` / `authenticated` |
 | `npm run test:e2e` | Playwright at desktop (1440×900) and mobile (Pixel 7); needs `npm run build` first |
+
+Live journey tests (`tests/e2e/*-live.spec.ts`) run when a Supabase instance is available: start one with `npx supabase start`, put its URL/keys in `.env.local`, build, then run with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `MAILPIT_URL=http://127.0.0.1:54324` exported. They are skipped otherwise.
 | `npm run db:types` | Regenerates `src/lib/supabase/database.types.ts` from the migrated test DB |
 
 ## Project structure
