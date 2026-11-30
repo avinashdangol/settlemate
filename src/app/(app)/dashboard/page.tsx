@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DashCard, CardLink, ProgressBar } from "@/components/app/dash-card";
 import type { ImmigrationStatus } from "@/config/options";
+import { caseLabel, stageLabel } from "@/components/immigration/labels";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getMessages();
@@ -47,6 +48,8 @@ export default async function DashboardPage() {
     { href: "/immigration/tracker", label: c.immigration.cta, icon: FileText },
     { href: "/assistant", label: c.assistant.cta, icon: Sparkles },
     { href: "/documents", label: c.documents.cta, icon: FolderLock },
+    { href: "/reminders", label: c.deadlines.cta, icon: CalendarClock },
+    { href: "/my-plan", label: c.checklist.cta, icon: ListChecks },
     { href: "/profile", label: m.app.profile, icon: UserRound },
     { href: "/settings", label: m.app.settings, icon: Settings },
   ].filter((a) => isReady(a.href));
@@ -113,14 +116,15 @@ export default async function DashboardPage() {
         <DashCard title={c.immigration.title} icon={<FileText className="size-5" />} testId="card-immigration" featured>
           {data.activeCase ? (
             <dl className="space-y-2 text-sm">
+              <p className="font-semibold break-words text-navy-900">{caseLabel(m, data.activeCase)}</p>
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">{c.immigration.stage}</dt>
-                <dd className="font-medium text-navy-900" data-testid="case-stage">{data.activeCase.current_stage}</dd>
+                <dd className="text-right font-medium text-navy-900" data-testid="case-stage">{stageLabel(m, data.activeCase.current_stage)}</dd>
               </div>
               {data.activeCase.next_follow_up_on && (
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{c.immigration.followUp}</dt>
-                  <dd className="font-medium text-navy-900">{dateFmt.format(new Date(data.activeCase.next_follow_up_on))}</dd>
+                  <dd className="font-medium text-navy-900">{dateFmt.format(new Date(`${data.activeCase.next_follow_up_on}T00:00:00Z`))}</dd>
                 </div>
               )}
             </dl>
@@ -190,7 +194,7 @@ export default async function DashboardPage() {
           ) : (
             <p className="text-sm text-muted-foreground">{c.deadlines.empty}</p>
           )}
-          <CardLink href="/immigration/tracker#reminders" label={c.deadlines.cta} fallback={d.comingSoonModule} />
+          <CardLink href="/reminders" label={c.deadlines.cta} fallback={d.comingSoonModule} />
         </DashCard>
 
         <DashCard title={c.guides.title} icon={<BookOpen className="size-5" />} testId="card-guides">

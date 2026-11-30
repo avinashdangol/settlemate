@@ -121,6 +121,40 @@ d("database permissions (RLS)", () => {
     });
   });
 
+  it("users can add a note and date to their own stage history, and nothing else", async () => {
+    await as("authenticated", alice, async (c) => {
+      const ev = (await c.query(`select id from public.immigration_case_events where case_id = $1 limit 1`, [aliceCase])).rows[0].id;
+      const res = await c.query(`update public.immigration_case_events set note = 'Letter received', occurred_on = '2026-11-20' where id = $1`, [ev]);
+      expect(res.rowCount).toBe(1);
+    });
+    // The stage itself and the owner can't be rewritten.
+    await expectDenied("authenticated", alice, `update public.immigration_case_events set stage = 'completed' where case_id = $1`, [aliceCase]);
+    await expectDenied("authenticated", alice, `update public.immigration_case_events set user_id = $1 where case_id = $2`, [bob, aliceCase]);
+    // Another user's history is invisible to updates.
+    const touched = await as("authenticated", alice, async (c) =>
+      (await c.query(`update public.immigration_case_events set note = 'x' where case_id = $1`, [bobCase])).rowCount,
+    );
+    expect(touched).toBe(0);
+  });
+
+  it("case history only accepts known stages", async () => {
+    await expectDenied(
+      "authenticated",
+      alice,
+      `insert into public.immigration_case_events (case_id, user_id, stage) values ($1, $2, 'approved_by_magic')`,
+      [aliceCase, alice],
+    );
+  });
+
+  it("users cannot add history entries to another user's case", async () => {
+    await expectDenied(
+      "authenticated",
+      alice,
+      `insert into public.immigration_case_events (case_id, user_id, stage) values ($1, $2, 'under_review')`,
+      [bobCase, alice],
+    );
+  });
+
   it("users cannot create rows on behalf of someone else", async () => {
     await expectDenied("authenticated", alice, `insert into public.immigration_cases (user_id, application_type) values ($1, 'visa')`, [bob]);
     await expectDenied("authenticated", alice, `insert into public.reminders (user_id, type, title, due_at) values ($1, 'other', 'x', now())`, [bob]);

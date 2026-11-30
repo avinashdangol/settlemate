@@ -24,6 +24,11 @@
   --navy-900: #0a1d38;
   --navy-800: #0f2a4f;
   --navy-700: #1a3a66;
+  --navy-600: #2c4f80;
+  --navy-500: #4a6a99;
+  --navy-400: #7690b6;
+  --navy-300: #a5b7d1;
+  --navy-200: #ccd7e7;
   --navy-100: #e6ecf5;
   --navy-50: #f2f5fa;
 
@@ -79,6 +84,11 @@
   --color-navy-900: var(--navy-900);
   --color-navy-800: var(--navy-800);
   --color-navy-700: var(--navy-700);
+  --color-navy-600: var(--navy-600);
+  --color-navy-500: var(--navy-500);
+  --color-navy-400: var(--navy-400);
+  --color-navy-300: var(--navy-300);
+  --color-navy-200: var(--navy-200);
   --color-navy-100: var(--navy-100);
   --color-navy-50: var(--navy-50);
   --color-brand-green: var(--brand-green);

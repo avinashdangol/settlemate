@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/utils";
 
-const PUBLIC_PATHS = ["/", "/about", "/pricing", "/contact", "/privacy", "/terms", "/disclaimer", "/login", "/register"];
+const PUBLIC_PATHS = ["/", "/immigration", "/about", "/pricing", "/contact", "/privacy", "/terms", "/disclaimer", "/login", "/register"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { immigrationNe } from "./immigration/ne";
 
 export const ne: Messages = {
   meta: {
@@ -300,6 +301,7 @@ export const ne: Messages = {
     notifications: "सूचनाहरू",
     profile: "प्रोफाइल",
     settings: "सेटिङ",
+    reminders: "रिमाइन्डरहरू",
     admin: "एडमिन",
     account: "खाता",
     demoAccount: "डेमो खाता",
@@ -453,4 +455,5 @@ export const ne: Messages = {
     description: "अनपेक्षित त्रुटि भयो। फेरि प्रयास गर्नुहोस्।",
     retry: "फेरि प्रयास गर्नुहोस्",
   },
+  ...immigrationNe,
 };

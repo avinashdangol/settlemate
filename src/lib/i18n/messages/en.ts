@@ -1,3 +1,5 @@
+import { immigrationEn } from "./immigration/en";
+
 /**
  * English source strings. Every other locale must satisfy the `Messages` type,
  * so a missing key is a type error, not a blank on screen.
@@ -302,6 +304,7 @@ export const en = {
     notifications: "Notifications",
     profile: "Profile",
     settings: "Settings",
+    reminders: "Reminders",
     admin: "Admin",
     account: "Account",
     demoAccount: "Demo account",
@@ -455,9 +458,10 @@ export const en = {
     description: "An unexpected error occurred. Please try again.",
     retry: "Try again",
   },
+  ...immigrationEn,
 };
 
-type DeepStringify<T> = T extends string
+export type DeepStringify<T> = T extends string
   ? string
   : T extends readonly string[]
     ? string[]
