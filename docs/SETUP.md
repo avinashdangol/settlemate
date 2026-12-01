@@ -62,7 +62,9 @@ where id = (select id from auth.users where email = 'you@example.com');
 
 ## 6. Anthropic (AI assistant, Phase 4)
 
-Until `ANTHROPIC_API_KEY` is set, `/assistant` shows "The AI assistant isn't switched on yet" and the API refuses requests. Nothing is faked.
+The assistant works without any AI provider. With no `ANTHROPIC_API_KEY` (or with `ASSISTANT_MODE=guides`) it runs in **free guide mode**: each answer is the best matching sections of the SettleMate guides, quoted word for word with a link to the guide. Nothing is generated, so nothing is invented. If a key is set but the provider refuses a request (for example no API credit), that question is answered in guide mode too.
+
+To switch on AI-written answers instead (paid per question):
 
 1. Sign in at <https://platform.claude.com> (console.anthropic.com redirects there) with the account that will pay for usage.
 2. **Billing**: add a payment method or credits, and set a monthly spend limit you are comfortable with.

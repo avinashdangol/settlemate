@@ -4,7 +4,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { checkRateLimit } from "@/lib/security/rate-limit";
 import { getLocale } from "@/lib/i18n/server";
-import { aiModel, isAiConfigured } from "@/lib/ai/config";
+import { aiModel, assistantMode } from "@/lib/ai/config";
+import { answerFromGuides } from "@/lib/ai/guide-search";
 import { dailyLimit, searchArticles, usedToday } from "@/lib/ai/data";
 import { buildRequestContext, buildStablePrompt, titleFromMessage } from "@/lib/ai/prompt";
 import { extractCitations } from "@/lib/ai/citations";
@@ -36,7 +37,6 @@ const anthropic = () => (client ??= new Anthropic());
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return json({ error: "not_configured" }, 503);
-  if (!isAiConfigured()) return json({ error: "ai_not_configured" }, 503);
 
   const supabase = await createSupabaseServerClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -84,7 +84,45 @@ export async function POST(request: Request) {
           open = false;
         }
       };
+      // Store the exchange only once the answer is complete.
+      const store = async (answer: string, meta: { model: string | null; input_tokens: number | null; output_tokens: number | null }) => {
+        if (!conversationId) {
+          const { data: created, error } = await supabase
+            .from("ai_conversations")
+            .insert({ user_id: user.id, title: titleFromMessage(message), language: locale })
+            .select("id")
+            .single();
+          if (error || !created) throw new Error(`conversation insert failed: ${error?.code}`);
+          conversationId = created.id;
+        }
+        const sources = extractCitations(answer);
+        const { error: userErr } = await supabase.from("ai_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message });
+        if (userErr) throw new Error(`message insert failed: ${userErr.code}`);
+        const { data: saved, error: aiErr } = await supabase
+          .from("ai_messages")
+          .insert({ conversation_id: conversationId, user_id: user.id, role: "assistant", content: answer.slice(0, 20000), sources, ...meta })
+          .select("id")
+          .single();
+        if (aiErr || !saved) throw new Error(`message insert failed: ${aiErr?.code}`);
+        // Bump updated_at so the conversation moves to the top of the list.
+        await supabase.from("ai_conversations").update({ language: locale }).eq("id", conversationId);
+        send({ type: "done", conversationId, messageId: saved.id, sources, remaining: Math.max(0, limit - used - 1) });
+      };
+
+      // Free mode: answer from the guides, word for word. No AI provider involved.
+      const answerWithGuides = async () => {
+        const answer = answerFromGuides(message);
+        send({ type: "start", conversationId });
+        send({ type: "delta", text: answer });
+        await store(answer, { model: "guides", input_tokens: null, output_tokens: null });
+      };
+
+      let started = false;
       try {
+        if (assistantMode() === "guides") {
+          await answerWithGuides();
+          return;
+        }
         const reply = anthropic().beta.messages.stream({
           model: aiModel(),
           max_tokens: MAX_TOKENS,
@@ -98,7 +136,6 @@ export async function POST(request: Request) {
           messages: [...history, { role: "user", content: message }],
         });
 
-        let started = false;
         reply.on("text", (text) => {
           if (!started) {
             started = true;
@@ -122,46 +159,20 @@ export async function POST(request: Request) {
           return;
         }
         if (final.stop_reason === "max_tokens") answer += "\n\n…";
-
-        // Store the exchange only now that it is complete.
-        if (!conversationId) {
-          const { data: created, error } = await supabase
-            .from("ai_conversations")
-            .insert({ user_id: user.id, title: titleFromMessage(message), language: locale })
-            .select("id")
-            .single();
-          if (error || !created) throw new Error(`conversation insert failed: ${error?.code}`);
-          conversationId = created.id;
-        }
-        const sources = extractCitations(answer);
-        const { error: userErr } = await supabase.from("ai_messages").insert({ conversation_id: conversationId, user_id: user.id, role: "user", content: message });
-        if (userErr) throw new Error(`message insert failed: ${userErr.code}`);
-        const { data: saved, error: aiErr } = await supabase
-          .from("ai_messages")
-          .insert({
-            conversation_id: conversationId,
-            user_id: user.id,
-            role: "assistant",
-            content: answer.slice(0, 20000),
-            sources,
-            model: final.model,
-            input_tokens: final.usage.input_tokens,
-            output_tokens: final.usage.output_tokens,
-          })
-          .select("id")
-          .single();
-        if (aiErr || !saved) throw new Error(`message insert failed: ${aiErr?.code}`);
-        // Bump updated_at so the conversation moves to the top of the list.
-        await supabase.from("ai_conversations").update({ language: locale }).eq("id", conversationId);
-
-        send({ type: "done", conversationId, messageId: saved.id, sources, remaining: Math.max(0, limit - used - 1) });
+        await store(answer, { model: final.model, input_tokens: final.usage.input_tokens, output_tokens: final.usage.output_tokens });
       } catch (e) {
-        if (e instanceof Anthropic.RateLimitError) {
+        if (e instanceof Anthropic.APIError && !started) {
+          // The AI provider is unavailable (no credit, bad key, overloaded): answer from the guides instead.
+          console.error("[assistant] provider error, answering from guides", e.status);
+          try {
+            await answerWithGuides();
+          } catch (inner) {
+            console.error("[assistant] failed", inner instanceof Error ? inner.message : inner);
+            send({ type: "error", code: "generic" });
+          }
+        } else if (e instanceof Anthropic.RateLimitError) {
           console.error("[assistant] provider rate limited");
           send({ type: "error", code: "busy" });
-        } else if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
-          console.error("[assistant] provider rejected the API key");
-          send({ type: "error", code: "ai_not_configured" });
         } else if (e instanceof Anthropic.APIError) {
           console.error("[assistant] provider error", e.status);
           send({ type: "error", code: "generic" });
