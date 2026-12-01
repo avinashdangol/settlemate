@@ -100,7 +100,7 @@ export function DeleteAccountSection() {
   const d = m.settings.danger;
   const [state, action] = useActionState<ActionState, FormData>(deleteAccountAction, { status: "idle" });
   const [confirm, setConfirm] = useState("");
-  const error = state.error === "mismatch" ? d.mismatch : state.error === "unavailable" ? d.unavailable : undefined;
+  const error = state.error === "mismatch" ? d.mismatch : state.error === "unavailable" ? d.unavailable : state.error === "failed" ? d.failed : undefined;
   return (
     <section className="rounded-2xl border border-destructive/30 bg-white p-6 shadow-soft">
       <h2 className="text-lg font-semibold text-destructive">{d.title}</h2>

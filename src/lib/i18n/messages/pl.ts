@@ -433,6 +433,7 @@ export const pl: Messages = {
       button: "Usuń moje konto",
       mismatch: "Wpisz dokładnie DELETE, aby potwierdzić.",
       unavailable: "Usuwanie konta nie jest dostępne, dopóki serwer nie zostanie w pełni skonfigurowany. Skontaktuj się z nami.",
+      failed: "Nie udało się usunąć konta. Spróbuj ponownie lub skontaktuj się z nami, jeśli problem się powtarza.",
     },
     saved: "Ustawienia zapisane.",
     error: "Nie udało się zapisać ustawień. Spróbuj ponownie.",

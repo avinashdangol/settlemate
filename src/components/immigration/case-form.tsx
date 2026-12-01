@@ -59,7 +59,7 @@ export function CaseForm({
 
   return (
     <form action={formAction} className="space-y-6" data-testid="case-form" noValidate>
-      <FormStatus kind="error" message={state.status === "error" ? m.formErrors[(state.error as keyof typeof m.formErrors) ?? "generic"] ?? m.formErrors.generic : undefined} />
+      <FormStatus kind="error" message={state.status === "error" && !state.fieldErrors ? m.formErrors[(state.error as keyof typeof m.formErrors) ?? "generic"] ?? m.formErrors.generic : undefined} />
       <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-bg px-3 py-2.5 text-sm text-warning">
         <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
         {m.tracker.privacyNote}

@@ -128,18 +128,23 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
 
   const admin = createSupabaseAdminClient();
 
-  // Remove every stored document object in the user's folder (paginated).
-  for (;;) {
+  // Remove every stored document object in the user's folder (paginated). Stop if a
+  // removal fails, otherwise the same page would be listed again forever.
+  for (let page = 0; page < 1000; page++) {
     const { data: objects, error } = await admin.storage.from("user-documents").list(user.id, { limit: 100 });
     if (error || !objects?.length) break;
-    await admin.storage.from("user-documents").remove(objects.map((o) => `${user.id}/${o.name}`));
+    const { error: removeError } = await admin.storage.from("user-documents").remove(objects.map((o) => `${user.id}/${o.name}`));
+    if (removeError) {
+      console.error("[account] file removal failed", removeError.message);
+      return { status: "error", error: "failed" };
+    }
     if (objects.length < 100) break;
   }
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {
     console.error("[account] delete failed", error.message);
-    return { status: "error", error: "unavailable" };
+    return { status: "error", error: "failed" };
   }
 
   const supabase = await createSupabaseServerClient();

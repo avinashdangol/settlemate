@@ -436,6 +436,7 @@ export const en = {
       button: "Delete my account",
       mismatch: "Type DELETE exactly to confirm.",
       unavailable: "Account deletion isn't available until the server is fully configured. Please contact us.",
+      failed: "We couldn't delete your account. Please try again, or contact us if this keeps happening.",
     },
     saved: "Settings saved.",
     error: "We couldn't save your settings. Please try again.",

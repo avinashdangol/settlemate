@@ -63,6 +63,11 @@ describe("route protection helpers", () => {
     expect(safeNextPath("https://evil.com")).toBe("/dashboard");
     expect(safeNextPath("//evil.com")).toBe("/dashboard");
     expect(safeNextPath("/\\evil.com")).toBe("/dashboard");
+    // The URL parser strips tabs/newlines, which would turn these into "//evil.com".
+    expect(safeNextPath("/\t/evil.com")).toBe("/dashboard");
+    expect(safeNextPath("/\n/evil.com")).toBe("/dashboard");
+    expect(safeNextPath("/\r\n/evil.com")).toBe("/dashboard");
+    expect(safeNextPath("/immigration/tracker?tab=docs")).toBe("/immigration/tracker?tab=docs");
     expect(safeNextPath(undefined)).toBe("/dashboard");
   });
 });

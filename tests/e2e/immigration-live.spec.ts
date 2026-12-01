@@ -212,6 +212,58 @@ test.describe("immigration module (live)", () => {
     expect(left ?? []).toHaveLength(0);
   });
 
+  test("documents: a 6 MB scan uploads straight to storage, not through the app server", async ({ page }) => {
+    const u = await createUser("bigdoc");
+    await login(page, u.email);
+    await page.goto("/documents");
+
+    // Hosting platforms cap function request bodies at ~4.5 MB (Vercel), so the
+    // file must never be part of a request to the app itself.
+    const appOrigin = new URL(page.url()).origin;
+    let largestAppBody = 0;
+    page.on("request", (r) => {
+      if (r.url().startsWith(appOrigin)) largestAppBody = Math.max(largestAppBody, r.postDataBuffer()?.byteLength ?? 0);
+    });
+
+    const big = Buffer.concat([PDF, Buffer.alloc(6 * 1024 * 1024, 0x20)]);
+    await page.getByTestId("file-input").setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: big });
+    await page.getByLabel("Title").fill("Passport scan");
+    await page.getByTestId("upload-submit").click();
+    await expect(page.getByText("Document uploaded.")).toBeVisible();
+    await expect(page.getByTestId("document")).toHaveCount(1);
+    expect(largestAppBody).toBeLessThan(100 * 1024);
+
+    const { data: doc } = await admin!.from("user_documents").select("size_bytes, mime_type").eq("user_id", u.id).single();
+    expect(doc!.size_bytes).toBe(big.byteLength);
+    expect(doc!.mime_type).toBe("application/pdf");
+  });
+
+  test("documents: a file uploaded straight to storage is still checked by its content", async ({ page }) => {
+    const u = await createUser("sneaky");
+    await login(page, u.email);
+    // Bypass the browser checks: put an executable in the user's own folder with a .pdf key...
+    const key = `${u.id}/${crypto.randomUUID()}.pdf`;
+    await admin!.storage.from("user-documents").upload(key, Buffer.from("MZ\x90\x00evil"), { contentType: "application/pdf" });
+    // ...then try to register it through the form action by swapping the hidden path.
+    await page.goto("/documents");
+    await page.route("**/documents", async (route) => {
+      const req = route.request();
+      const body = req.postData();
+      if (req.method() === "POST" && body?.includes("storagePath")) {
+        await route.continue({ postData: body.replace(/(name="[^"]*storagePath"\r\n\r\n)[^\r]+/, `$1${key}`) });
+      } else await route.continue();
+    });
+    await page.getByTestId("file-input").setInputFiles({ name: "ok.pdf", mimeType: "application/pdf", buffer: PDF });
+    await page.getByLabel("Title").fill("Not really a PDF");
+    await page.getByTestId("upload-submit").click();
+    await expect(page.getByText("This file type isn't supported.", { exact: false })).toBeVisible();
+    const { count } = await admin!.from("user_documents").select("id", { count: "exact", head: true }).eq("user_id", u.id);
+    expect(count).toBe(0);
+    // The rejected object was removed again.
+    const { data: left } = await admin!.storage.from("user-documents").list(u.id);
+    expect((left ?? []).map((o) => `${u.id}/${o.name}`)).not.toContain(key);
+  });
+
   test("settlement plan: create from suggestions, tick, add own step", async ({ page }) => {
     const u = await createUser("plan");
     await login(page, u.email);

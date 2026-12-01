@@ -33,3 +33,20 @@ export async function checkUpload(file: unknown): Promise<{ ok: true; mime: Allo
   if (!mime) return { ok: false, error: "type" };
   return { ok: true, mime, ext: ALLOWED_DOCUMENT_TYPES[mime], bytes };
 }
+
+const EXTENSIONS = Object.values(ALLOWED_DOCUMENT_TYPES).join("|");
+const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
+/**
+ * True only for an object key the server itself hands out for this user:
+ * <user_id>/<uuid>.<allowed ext>. Anything else (other folders, "..", odd names) is refused.
+ */
+export function isOwnUploadPath(path: unknown, userId: string): path is string {
+  if (typeof path !== "string") return false;
+  return new RegExp(`^${userId.replace(/[^0-9a-f-]/gi, "")}/${UUID}\\.(${EXTENSIONS})$`).test(path);
+}
+
+/** The extension a stored object key ends with, e.g. "pdf". */
+export function extensionOf(path: string): string {
+  return path.slice(path.lastIndexOf(".") + 1);
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isoToZonedLocal, todayInZone, zonedLocalToIso } from "@/lib/dates";
-import { checkUpload, sniffMime } from "@/lib/documents/file-check";
+import { checkUpload, isOwnUploadPath, sniffMime } from "@/lib/documents/file-check";
 import { caseSchema, checklistSchema, documentMetaSchema, reminderSchema } from "@/lib/validation/immigration";
 import { CHECKLIST_TEMPLATES, PLAN_TEMPLATE } from "@/config/immigration";
 import { messages } from "@/lib/i18n/messages";
@@ -55,6 +55,22 @@ describe("document file checks", () => {
     const r = await checkUpload(pdf);
     expect(r.ok && r.mime).toBe("application/pdf");
     expect(r.ok && r.ext).toBe("pdf");
+  });
+  it("checks a stored Blob read back from storage, not only form Files", async () => {
+    const r = await checkUpload(new Blob([bytes(0xff, 0xd8, 0xff, 0xe0, 0, 0)]));
+    expect(r.ok && r.mime).toBe("image/jpeg");
+  });
+  it("only accepts object keys the server hands out for this user", () => {
+    const me = "11111111-1111-4111-8111-111111111111";
+    const other = "22222222-2222-4222-8222-222222222222";
+    const key = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    expect(isOwnUploadPath(`${me}/${key}.pdf`, me)).toBe(true);
+    expect(isOwnUploadPath(`${other}/${key}.pdf`, me)).toBe(false);
+    expect(isOwnUploadPath(`${me}/../${other}/${key}.pdf`, me)).toBe(false);
+    expect(isOwnUploadPath(`${me}/${key}.exe`, me)).toBe(false);
+    expect(isOwnUploadPath(`${me}/${key}.pdf/extra`, me)).toBe(false);
+    expect(isOwnUploadPath(`${me}/passport.pdf`, me)).toBe(false);
+    expect(isOwnUploadPath(undefined, me)).toBe(false);
   });
 });
 

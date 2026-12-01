@@ -306,7 +306,9 @@ export async function createPlanAction(): Promise<void> {
       .select("id")
       .single();
     if (error || !plan) {
-      logError("create plan", error);
+      // 23505: a plan was created in parallel (double click / second tab); that one is kept.
+      if (error?.code !== "23505") logError("create plan", error);
+      revalidateImmigration();
       return;
     }
     const labels = m.myPlan.items as Record<string, string>;
