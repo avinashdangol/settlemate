@@ -4,12 +4,10 @@ import { Trash2 } from "lucide-react";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { getMessages } from "@/lib/i18n/server";
-import { isAiConfigured } from "@/lib/ai/config";
 import { getConversation, listConversations, usage } from "@/lib/ai/data";
 import { deleteConversationAction } from "@/lib/ai/actions";
-import { AssistantShell, NotConfigured } from "@/components/assistant/assistant-shell";
+import { AssistantShell } from "@/components/assistant/assistant-shell";
 import { Chat } from "@/components/assistant/chat";
-import { RichText } from "@/components/assistant/rich-text";
 import { ConfirmAction } from "@/components/immigration/confirm-action";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,8 +19,7 @@ export default async function ConversationPage({ params }: PageProps<"/assistant
   const { conversationId } = await params;
   const [user, { m }] = await Promise.all([requireUser(`/assistant/${conversationId}`), getMessages()]);
   if (!z.uuid().safeParse(conversationId).success) notFound();
-  const configured = isAiConfigured();
-  const [conversation, conversations, u] = await Promise.all([getConversation(user.id, conversationId), listConversations(user.id), configured ? usage(user.id) : null]);
+  const [conversation, conversations, u] = await Promise.all([getConversation(user.id, conversationId), listConversations(user.id), usage(user.id)]);
   if (!conversation) notFound();
   const t = m.assistant;
 
@@ -45,18 +42,7 @@ export default async function ConversationPage({ params }: PageProps<"/assistant
         </div>
       }
     >
-      {configured && u ? (
-        <Chat key={conversation.id} conversationId={conversation.id} initialMessages={conversation.messages} limit={u.limit} remaining={u.remaining} />
-      ) : (
-        <div className="space-y-5">
-          {conversation.messages.map((msg) => (
-            <div key={msg.id} className={msg.role === "user" ? "rounded-2xl bg-navy-50 px-4 py-3" : "rounded-2xl border border-border bg-white px-4 py-3"}>
-              {msg.role === "user" ? <p className="whitespace-pre-line">{msg.content}</p> : <RichText text={msg.content} />}
-            </div>
-          ))}
-          <NotConfigured m={m} />
-        </div>
-      )}
+      <Chat key={conversation.id} conversationId={conversation.id} initialMessages={conversation.messages} limit={u.limit} remaining={u.remaining} />
     </AssistantShell>
   );
 }
