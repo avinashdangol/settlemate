@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getGuide } from "@/content/guides";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -149,7 +150,9 @@ export default async function DashboardPage() {
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{c.assistant.recent}</p>
               <ul className="mt-2 space-y-1.5 text-sm">
                 {data.conversations.map((cv) => (
-                  <li key={cv.id} className="truncate text-navy-900">{cv.title}</li>
+                  <li key={cv.id} className="truncate">
+                    <Link href={`/assistant/${cv.id}`} className="text-navy-700 hover:underline">{cv.title}</Link>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -206,9 +209,9 @@ export default async function DashboardPage() {
                 {data.savedGuides.map((g) => (
                   <li key={g.guide_slug}>
                     {isReady("/guides") ? (
-                      <Link href={`/guides/${g.guide_slug}`} className="text-navy-700 hover:underline">{g.guide_slug.replace(/-/g, " ")}</Link>
+                      <Link href={`/guides/${g.guide_slug}`} className="text-navy-700 hover:underline">{getGuide(g.guide_slug)?.title ?? g.guide_slug.replace(/-/g, " ")}</Link>
                     ) : (
-                      <span className="text-navy-900">{g.guide_slug.replace(/-/g, " ")}</span>
+                      <span className="text-navy-900">{getGuide(g.guide_slug)?.title ?? g.guide_slug.replace(/-/g, " ")}</span>
                     )}
                   </li>
                 ))}

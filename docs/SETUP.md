@@ -62,7 +62,24 @@ where id = (select id from auth.users where email = 'you@example.com');
 
 ## 6. Anthropic (AI assistant, Phase 4)
 
-Create a key at <https://console.anthropic.com> → **API Keys** and set `ANTHROPIC_API_KEY` (server only).
+Until `ANTHROPIC_API_KEY` is set, `/assistant` shows "The AI assistant isn't switched on yet" and the API refuses requests. Nothing is faked.
+
+1. Sign in at <https://platform.claude.com> (console.anthropic.com redirects there) with the account that will pay for usage.
+2. **Billing**: add a payment method or credits, and set a monthly spend limit you are comfortable with.
+3. **API keys → Create key**. Name it e.g. `settlemate-production`. Copy it once; it is shown only at creation.
+4. In Vercel: project **settlemate → Settings → Environment Variables → Add**:
+   - Key `ANTHROPIC_API_KEY`, value: the key, environment **Production** (and Preview if you want previews to answer too). Mark it **Sensitive**. Never prefix it with `NEXT_PUBLIC_`.
+   - Optional: `AI_MODEL` to override the model (default `claude-opus-5-5`).
+5. **Deployments → latest production deployment → ⋯ → Redeploy**, so the new variable is picked up.
+6. Open <https://www.settlemate.pl/assistant>, sign in and ask a question. The answer should stream in and cite SettleMate guides.
+
+How it works and what it costs:
+- Each question sends the SettleMate guide library (about 7k tokens, cached by the API after the first request) plus the last 20 messages of the conversation. Answers are capped at 4,000 tokens and use `effort: low` to keep chat fast and inexpensive.
+- Server-side refusal fallback is on (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`): if the model's safety classifier declines a request, the API retries it on its recommended fallback model in the same call.
+- Limits: the plan's `ai_messages_per_day` (free: 10 per day, reset at midnight Warsaw time) and at most 6 questions per minute per user. Messages that look like a PESEL are refused before anything is sent or stored.
+- The assistant never receives uploaded documents.
+
+Local testing without a real key: `node tests/e2e/mock-anthropic.mjs 4010`, then start the app with `ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://localhost:4010` and run Playwright with `E2E_AI_MOCK=1`.
 
 ## 7. Deploy to Vercel
 
@@ -75,5 +92,6 @@ Create a key at <https://console.anthropic.com> → **API Keys** and set `ANTHRO
 - [ ] Custom SMTP configured
 - [ ] Privacy Policy / Terms reviewed by a lawyer (pages are marked as drafts)
 - [ ] Official sources in `knowledge_sources` opened and marked `verified` by an admin
+- [ ] Guide content (`src/content/guides/`) re-checked against its official sources; `reviewedOn`/`checkedOn` updated
 - [ ] Non-English translations reviewed by native speakers
 - [ ] Supabase **Advisors → Security** shows no warnings

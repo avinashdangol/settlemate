@@ -39,7 +39,26 @@
 
 **Needs credentials:** Supabase (storage bucket is created by the migration), SMTP for reminder emails. **Needs content:** verified immigration articles and sources (admin tools arrive in Phase 6).
 
-## Phase 4 — AI assistant
-Claude integration, chat UI, history, multilingual, citations, RAG-ready knowledge base.
+## Phase 4 — AI assistant and guides ✅
+
+**AI assistant (`/assistant`, signed in)**
+- Streaming chat (`POST /api/assistant`, newline-delimited JSON) using the Anthropic TypeScript SDK; key read on the server only.
+- Conversations and messages stored in `ai_conversations` / `ai_messages` (RLS: own rows only). Conversation list, reopen, delete; included in the GDPR export.
+- Answers in the user's interface language (or the language they write in).
+- Grounding: the full guide library is in a cached system prompt; published `knowledge_articles` are retrieved with Postgres full-text search and added per request (RAG-ready for admin-written articles in Phase 6).
+- Citations: the model cites guides as `[[guide:slug]]`; only real guides are kept, stored in `ai_messages.sources` and shown as links. Only SettleMate pages and the official URLs our guides cite are clickable; any other URL is shown as plain text.
+- Safety: no legal advice, never invents rules or links, never asks for ID numbers; messages containing a PESEL-like number are refused before being stored or sent; the assistant cannot see documents.
+- Limits: daily allowance from the plan (free 10/day, Warsaw midnight reset) and 6/min rate limit. A failed or refused answer stores nothing and doesn't count.
+- States: not configured (no key), empty with suggested questions, streaming, error (with the question restored), daily limit reached.
+
+**Explore Poland guides (`/guides`, public)**
+- 13 editorial guides in `src/content/guides/` (address registration, PESEL, trusted profile/mObywatel, residence applications via MOS, health care, work, PIT, renting, banking, driving licence, business, Polish, first weeks checklist).
+- Every official source link was opened and checked on 2026-12-01 and shows its check date; guides with no official source say so.
+- Topic filter, "on this page" navigation, related guides, save/unsave (`saved_guides`), saved guides on the dashboard, "ask the assistant about this".
+- Guides are English for now with a notice in other languages; the assistant can explain them in any supported language.
+
+**Needs from the owner:** `ANTHROPIC_API_KEY` in Vercel (see SETUP §6). Guide text should get a native-speaker and expert review; non-English UI strings are machine-drafted.
+
+**Tests:** unit (guide integrity, citations, link allowlist, PESEL filter, prompt), e2e for public guides, live e2e for saving guides, the not-configured state, and, against a local mock of the Messages API, the full chat flow (streaming, citations, follow-up, persistence, refusal, daily limit, cross-user access).
 
 ## Phase 5 — Additional modules · Phase 6 — Admin & security · Phase 7 — Testing & deployment
