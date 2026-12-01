@@ -295,4 +295,20 @@ d("database permissions (RLS)", () => {
     }
     expect(results).toEqual([true, true, true, false]);
   });
+
+  it("a user can only have one settlement plan", async () => {
+    const insertPlan = `insert into public.immigration_checklists (user_id, kind, title) values ($1, 'settlement', 'Plan')`;
+    await expect(
+      as("authenticated", alice, async (c) => {
+        await c.query(insertPlan, [alice]);
+        await c.query(insertPlan, [alice]);
+      }),
+    ).rejects.toThrow(/duplicate key/);
+  });
+
+  it("rate limiter rejects oversized keys and nonsense limits", async () => {
+    await expect(db.query(`select public.check_rate_limit($1, 3, 60)`, ["x".repeat(201)])).rejects.toThrow(/invalid rate limit/);
+    await expect(db.query(`select public.check_rate_limit('k', 0, 60)`)).rejects.toThrow(/invalid rate limit/);
+    await expect(db.query(`select public.check_rate_limit('k', 3, -1)`)).rejects.toThrow(/invalid rate limit/);
+  });
 });

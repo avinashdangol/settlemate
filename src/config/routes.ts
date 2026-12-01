@@ -27,6 +27,9 @@ export function isAuthOnlyPath(pathname: string): boolean {
 /** Only allow same-site relative redirects after login (prevents open redirects). */
 export function safeNextPath(next: string | null | undefined, fallback = "/dashboard"): string {
   if (!next || typeof next !== "string") return fallback;
-  if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  // Browsers and the URL parser silently drop tabs and newlines, so "/\t/evil.com"
+  // would become "//evil.com". Reject control characters and backslashes outright.
+  if (/[\u0000-\u001f\u007f\\]/.test(next)) return fallback;
+  if (!next.startsWith("/") || next.startsWith("//")) return fallback;
   return next;
 }

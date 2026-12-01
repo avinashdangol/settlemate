@@ -1,19 +1,22 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { Upload } from "lucide-react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { Loader2, Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { FormStatus, FieldError } from "@/components/ui/form-message";
 import { Label } from "@/components/ui/label";
-import { SubmitButton } from "@/components/auth/submit-button";
+import { Button } from "@/components/ui/button";
 import { Field } from "./field";
 import { caseLabel } from "./labels";
 import { useI18n } from "@/lib/i18n/client";
 import { idle, withEchoedValues } from "@/lib/forms";
 import { ALLOWED_DOCUMENT_TYPES, DOCUMENT_CATEGORIES, MAX_DOCUMENT_BYTES } from "@/config/immigration";
-import { uploadDocumentAction } from "@/lib/documents/actions";
+import { prepareDocumentUploadAction, uploadDocumentAction } from "@/lib/documents/actions";
+import { sniffMime } from "@/lib/documents/file-check";
+import { DOCUMENTS_BUCKET } from "@/lib/documents/constants";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { formatBytes } from "@/lib/dates";
 
 type CaseOpt = { id: string; title: string | null; application_type: string };
@@ -22,9 +25,13 @@ const ACCEPT = [...Object.keys(ALLOWED_DOCUMENT_TYPES), ".heic"].join(",");
 export function DocumentUploadForm({ cases, fixedCaseId }: { cases: CaseOpt[]; fixedCaseId?: string }) {
   const { m } = useI18n();
   const t = m.documents;
-  const [state, action] = useActionState(uploadDocumentAction, idle);
+  const [state, action, isSaving] = useActionState(uploadDocumentAction, idle);
   const ref = useRef<HTMLFormElement>(null);
   const [clientError, setClientError] = useState<string | undefined>();
+  // Errors from the direct-to-storage step (before the form action runs).
+  const [uploadError, setUploadError] = useState<string | undefined>();
+  const [uploading, setUploading] = useState(false);
+  const pending = uploading || isSaving;
   const [picked, setPicked] = useState<{ name: string; nonce?: number }>({ name: "" });
   // The picked file's label only belongs to the submission it was picked for.
   const fileName = picked.nonce === state.nonce ? picked.name : "";
@@ -36,25 +43,71 @@ export function DocumentUploadForm({ cases, fixedCaseId }: { cases: CaseOpt[]; f
   const v = withEchoedValues({ title: "", category: "other", description: "", expiresOn: "", caseId: fixedCaseId ?? "" }, state);
   const fileErrorKey = clientError ?? fe.file;
   const fileError = fileErrorKey ? (t.errors as Record<string, string>)[fileErrorKey] : undefined;
-  const topError =
-    state.status === "error" && !state.fieldErrors
-      ? ((t.errors as Record<string, string>)[state.error ?? ""] ?? m.formErrors[(state.error as keyof typeof m.formErrors) ?? "generic"] ?? m.formErrors.generic)
+  const errorText = (key: string) =>
+    (t.errors as Record<string, string>)[key] ?? (m.formErrors as Record<string, string>)[key] ?? m.formErrors.generic;
+  const topError = uploadError
+    ? errorText(uploadError)
+    : state.status === "error" && !state.fieldErrors
+      ? errorText(state.error ?? "generic")
       : undefined;
+
+  /**
+   * The file goes straight from the browser to private storage through a one-time
+   * signed URL (hosting limits request bodies to a few MB, below our 10 MB limit).
+   * The form action then checks the stored file's real type and records it.
+   */
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return;
+    const form = e.currentTarget;
+    setUploadError(undefined);
+    // Quick client-side checks for a better experience; the server checks again.
+    const file = (form.elements.namedItem("file") as HTMLInputElement | null)?.files?.[0];
+    let err = !file ? "missing" : file.size === 0 ? "empty" : file.size > MAX_DOCUMENT_BYTES ? "tooLarge" : undefined;
+    const mime = file && !err ? sniffMime(new Uint8Array(await file.slice(0, 16).arrayBuffer())) : null;
+    if (file && !err && !mime) err = "type";
+    setClientError(err);
+    if (err || !file || !mime) return;
+
+    const fd = new FormData(form);
+    fd.delete("file");
+    setUploading(true);
+    try {
+      const prep = await prepareDocumentUploadAction({ mime, size: file.size });
+      if (!prep.ok) {
+        if (prep.error === "rateLimited" || prep.error === "storage") setUploadError(prep.error);
+        else setClientError(prep.error);
+        return;
+      }
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) {
+        setUploadError("notConfigured");
+        return;
+      }
+      const { error } = await supabase.storage
+        .from(DOCUMENTS_BUCKET)
+        .uploadToSignedUrl(prep.path, prep.token, file, { contentType: mime, cacheControl: "0" });
+      if (error) {
+        setUploadError("storage");
+        return;
+      }
+      fd.set("storagePath", prep.path);
+      startTransition(() => action(fd));
+    } catch {
+      setUploadError("storage");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   return (
     <form
       ref={ref}
-      action={action}
       className="grid gap-4 sm:grid-cols-2"
       data-testid="upload-form"
       noValidate
-      onSubmit={(e) => {
-        // Quick client-side check for a better experience; the server checks again.
-        const file = (e.currentTarget.elements.namedItem("file") as HTMLInputElement | null)?.files?.[0];
-        const err = !file ? "missing" : file.size === 0 ? "empty" : file.size > MAX_DOCUMENT_BYTES ? "tooLarge" : undefined;
-        setClientError(err);
-        if (err) e.preventDefault();
-      }}
+      onSubmit={onSubmit}
+      aria-busy={pending}
     >
       <FormStatus className="sm:col-span-2" kind="success" message={state.status === "success" ? t.uploaded : undefined} />
       <FormStatus className="sm:col-span-2" kind="error" message={topError} />
@@ -124,9 +177,9 @@ export function DocumentUploadForm({ cases, fixedCaseId }: { cases: CaseOpt[]; f
         {(a) => <Textarea {...a} name="description" rows={2} maxLength={1000} defaultValue={v.description} />}
       </Field>
       <div className="sm:col-span-2">
-        <SubmitButton pendingLabel={t.uploading} data-testid="upload-submit">
-          <Upload /> {t.upload}
-        </SubmitButton>
+        <Button type="submit" disabled={pending} aria-busy={pending} data-testid="upload-submit">
+          {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Upload />} {pending ? t.uploading : t.upload}
+        </Button>
       </div>
     </form>
   );
