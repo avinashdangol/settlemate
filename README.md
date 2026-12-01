@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SettleMate
 
-## Getting Started
+**Your life in Poland, made easier.** An AI-powered settlement platform that helps foreigners in Poland understand and manage residence permits, work, housing, PESEL/ZUS/NFZ and everyday administration — in English, Polish, Nepali, Hindi and Ukrainian.
 
-First, run the development server:
+> Status: **Phases 1–2 complete** (foundation, user platform). See [docs/PHASES.md](docs/PHASES.md) for what is built and what's next.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Web | Next.js 16 (App Router, Server Actions, `proxy.ts`), React 19, TypeScript |
+| UI | Tailwind CSS 4, shadcn/ui-style components on Radix, Lucide icons |
+| Data / Auth / Files | Supabase (Postgres + RLS, Auth, private Storage) |
+| AI | Anthropic Claude API, server-side only (Phase 4) |
+| Tests | Vitest (unit + database RLS), Playwright (desktop + mobile E2E) |
+| Hosting | Vercel + Supabase (EU region) |
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in Supabase keys — see docs/SETUP.md
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without Supabase credentials the public site works fully; auth forms validate input and clearly explain that authentication isn't connected yet, and private pages redirect to login.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm test` | Unit tests (validation, i18n completeness, route guards) |
+| `npm run test:db` | Applies all migrations to a throwaway local Postgres and tests RLS + grants as `anon` / `authenticated` |
+| `npm run test:e2e` | Playwright at desktop (1440×900) and mobile (Pixel 7); needs `npm run build` first |
 
-## Learn More
+Live journey tests (`tests/e2e/*-live.spec.ts`) run when a Supabase instance is available: start one with `npx supabase start`, put its URL/keys in `.env.local`, build, then run with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `MAILPIT_URL=http://127.0.0.1:54324` exported. They are skipped otherwise.
+| `npm run db:types` | Regenerates `src/lib/supabase/database.types.ts` from the migrated test DB |
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/
+    (marketing)/     public pages: landing, about, pricing, contact, legal
+    (auth)/          login, register, forgot/reset password, verify email
+    (app)/           signed-in area (dashboard, onboarding, …)
+    auth/            Supabase redirect handlers (email links, OAuth)
+  components/        ui/ (design system), site/, landing/, auth/, brand/
+  config/            routes (protection rules), plans, site config
+  lib/
+    i18n/            locale config, messages for 5 languages, server + client helpers
+    supabase/        browser/server/admin clients, session proxy, generated DB types
+    auth/            server actions, session (Data Access Layer), redirect exchange
+    security/        Postgres-backed rate limiting
+    validation/      zod schemas shared by client and server
+  proxy.ts           session refresh + route protection
+supabase/
+  migrations/        schema, RLS policies, storage bucket + policies
+  seed.sql           plans + official source stubs (pending review)
+tests/
+  unit/  db/  e2e/
+docs/                SETUP.md (credentials & deployment), PHASES.md, ARCHITECTURE.md
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Principles
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **No invented government information.** Official sources are stored as `pending_review` and only shown once an admin verifies them.
+- **Security first.** RLS on every table, column-level grants (users cannot change their role), server-side checks on every protected page, private storage, rate limiting.
+- **Honest UI.** Nothing pretends to work when it doesn't: paid plans say "not available yet", unconnected auth says so.
