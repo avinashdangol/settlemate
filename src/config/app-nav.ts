@@ -13,10 +13,12 @@ export type AppNavItem = { key: AppNavKey; href: string; icon: string; adminOnly
  */
 export const APP_NAV: AppNavItem[] = [
   { key: "dashboard", href: "/dashboard", icon: "LayoutDashboard", group: "main" },
+  { key: "assistant", href: "/assistant", icon: "Sparkles", group: "main" },
   { key: "immigration", href: "/immigration/tracker", icon: "FileText", group: "main" },
   { key: "myPlan", href: "/my-plan", icon: "ListChecks", group: "main" },
   { key: "documents", href: "/documents", icon: "FolderLock", group: "main" },
   { key: "reminders", href: "/reminders", icon: "CalendarClock", group: "main" },
+  { key: "guides", href: "/guides", icon: "BookOpen", group: "main" },
   { key: "notifications", href: "/notifications", icon: "Bell", group: "account" },
   { key: "profile", href: "/profile", icon: "UserRound", group: "account" },
   { key: "settings", href: "/settings", icon: "Settings", group: "account" },
@@ -33,5 +35,7 @@ export const READY_ROUTES = new Set<string>([
   "/my-plan",
   "/documents",
   "/reminders",
+  "/assistant",
+  "/guides",
 ]);
 export const isReady = (href: string) => READY_ROUTES.has(href.split("?")[0]!.split("#")[0]!);

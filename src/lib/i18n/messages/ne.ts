@@ -1,3 +1,4 @@
+import { assistantNe } from "./assistant/ne";
 import type { Messages } from "./en";
 import { immigrationNe } from "./immigration/ne";
 
@@ -457,4 +458,5 @@ export const ne: Messages = {
     retry: "फेरि प्रयास गर्नुहोस्",
   },
   ...immigrationNe,
+  ...assistantNe,
 };

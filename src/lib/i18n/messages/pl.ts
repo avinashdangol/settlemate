@@ -1,3 +1,4 @@
+import { assistantPl } from "./assistant/pl";
 import type { Messages } from "./en";
 import { immigrationPl } from "./immigration/pl";
 
@@ -457,4 +458,5 @@ export const pl: Messages = {
     retry: "Spróbuj ponownie",
   },
   ...immigrationPl,
+  ...assistantPl,
 };

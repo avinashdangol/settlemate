@@ -1,3 +1,4 @@
+import { assistantEn } from "./assistant/en";
 import { immigrationEn } from "./immigration/en";
 
 /**
@@ -460,6 +461,7 @@ export const en = {
     retry: "Try again",
   },
   ...immigrationEn,
+  ...assistantEn,
 };
 
 export type DeepStringify<T> = T extends string

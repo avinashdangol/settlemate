@@ -13,6 +13,7 @@ export async function SiteHeader() {
     { href: "/#how-it-works", label: m.nav.howItWorks },
     { href: "/#services", label: m.nav.services },
     { href: "/immigration", label: m.app.immigration },
+    { href: "/guides", label: m.app.guides },
     { href: "/about", label: m.nav.about },
   ];
 

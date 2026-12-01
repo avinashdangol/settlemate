@@ -1,3 +1,4 @@
+import { assistantHi } from "./assistant/hi";
 import type { Messages } from "./en";
 import { immigrationHi } from "./immigration/hi";
 
@@ -457,4 +458,5 @@ export const hi: Messages = {
     retry: "फिर से कोशिश करें",
   },
   ...immigrationHi,
+  ...assistantHi,
 };
