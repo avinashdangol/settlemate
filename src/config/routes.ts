@@ -6,6 +6,7 @@ export const PROTECTED_PREFIXES = [
   "/assistant",
   "/documents",
   "/my-plan",
+  "/reminders",
   "/notifications",
   "/settings",
   "/profile",

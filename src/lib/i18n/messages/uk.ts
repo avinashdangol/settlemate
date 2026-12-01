@@ -1,4 +1,5 @@
 import type { Messages } from "./en";
+import { immigrationUk } from "./immigration/uk";
 
 export const uk: Messages = {
   meta: {
@@ -300,6 +301,7 @@ export const uk: Messages = {
     notifications: "Сповіщення",
     profile: "Профіль",
     settings: "Налаштування",
+    reminders: "Нагадування",
     admin: "Адміністрування",
     account: "Акаунт",
     demoAccount: "Демо-акаунт",
@@ -453,4 +455,5 @@ export const uk: Messages = {
     description: "Сталася неочікувана помилка. Спробуйте ще раз.",
     retry: "Спробувати ще раз",
   },
+  ...immigrationUk,
 };

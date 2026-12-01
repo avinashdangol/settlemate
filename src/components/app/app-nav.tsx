@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   BookOpen,
+  CalendarClock,
   FileText,
   FolderLock,
   LayoutDashboard,
@@ -26,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   ListChecks,
   FolderLock,
   BookOpen,
+  CalendarClock,
   Bell,
   UserRound,
   Settings,
