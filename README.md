@@ -2,7 +2,7 @@
 
 **Your life in Poland, made easier.** An AI-powered settlement platform that helps foreigners in Poland understand and manage residence permits, work, housing, PESEL/ZUS/NFZ and everyday administration — in English, Polish, Nepali, Hindi and Ukrainian.
 
-> Status: **Phases 1–2 complete** (foundation, user platform). See [docs/PHASES.md](docs/PHASES.md) for what is built and what's next.
+> Status: **Phases 1–4 live** at https://www.settlemate.pl. Start with [docs/STATUS.md](docs/STATUS.md) for where everything lives and the to-do list.
 
 ## Stack
 
@@ -62,7 +62,8 @@ supabase/
   seed.sql           plans + official source stubs (pending review)
 tests/
   unit/  db/  e2e/
-docs/                SETUP.md (credentials & deployment), PHASES.md, ARCHITECTURE.md
+docs/                STATUS.md (start here), SETUP.md (credentials & deployment), PHASES.md, ARCHITECTURE.md, screenshots/
+assets/              logos, Facebook images, client presentation
 ```
 
 ## Principles
