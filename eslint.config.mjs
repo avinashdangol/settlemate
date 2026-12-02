@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone scripts for brand images and the client presentation (not app code).
+    "assets/**",
   ]),
 ]);
 
